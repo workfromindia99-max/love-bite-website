@@ -1,4 +1,4 @@
-const CACHE_NAME = "love-bite-v1";
+const CACHE_NAME = "love-bite-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,11 @@ const APP_SHELL = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./images/love-bite-thali.svg",
+  "./images/thali-card.svg",
+  "./images/breakfast.svg",
+  "./images/lunch.svg",
+  "./images/dinner.svg",
+  "./images/tiffin.svg",
 ];
 
 self.addEventListener("install", (event) => {
