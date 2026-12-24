@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVE BITE - Place Order</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#fff8f2;padding:20px;color:#29231f}
+.box{max-width:420px;margin:auto;background:white;padding:22px;border-radius:15px}
+input,button{width:100%;padding:14px;margin:10px 0;box-sizing:border-box;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{background:#c93629;color:white;border:0;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>LOVE BITE ❤️</h1>
+<h2>Place Your Order</h2>
+<p>Complete Veg Thali - ₹99</p>
+<form id="orderForm">
+<input id="name" placeholder="Customer Name" required>
+<input id="phone" placeholder="Mobile Number" type="tel" required>
+<input id="address" placeholder="Full Delivery Address" required>
+<input id="qty" type="number" min="1" value="1" required>
+<h3 id="total">Total: ₹99</h3>
+<button type="submit">PLACE ORDER</button>
+<p id="message"></p>
+</form>
+</div>
+<script>
+const db = window.supabase.createClient(
+"https://fjkwcruwogyhtesnteah.supabase.com",
+"sb_publishable_ByKiZwCPfWh8SbK354fiQg_6hklf9be"
+);
+
+const qty = document.getElementById("qty");
+const total = document.getElementById("total");
+
+qty.addEventListener("input",()=>{
+total.textContent="Total: ₹"+(99*Math.max(1,Number(qty.value)||1));
+});
+
+document.getElementById("orderForm").addEventListener("submit",async(e)=>{
+e.preventDefault();
+const q=Number(qty.value);
+const {error}=await db.from("orders").insert([{
+user_id:null,
+customer_name:document.getElementById("name").value,
+phone:document.getElementById("phone").value,
+delivery_address:document.getElementById("address").value,
+items:[{name:"Complete Veg Thali",quantity:q,price:99}],
+total:q*99
+}]);
+
+document.getElementById("message").textContent=
+error ? "Order failed: "+error.message : "Order placed successfully!";
+});
+</script>
+</body>
+</html>
