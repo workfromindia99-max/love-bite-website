@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVE BITE Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f5f5f5;margin:0;padding:18px}
+h1{color:#d35400}
+.card{background:white;padding:15px;margin:12px 0;border-radius:10px}
+input,button,select{padding:12px;margin:6px 0;width:100%;box-sizing:border-box}
+button{background:#d35400;color:white;border:0;border-radius:6px}
+.order{border-bottom:1px solid #ddd;padding:12px 0}
+</style>
+</head>
+<body>
+
+<h1>LOVE BITE</h1>
+<h3>Admin Order Dashboard</h3>
+
+<div class="card" id="loginBox">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="message"></p>
+</div>
+
+<div id="dashboard" style="display:none">
+<button onclick="loadOrders()">Refresh Orders</button>
+<button onclick="logout()">Logout</button>
+<h3>Customer Orders</h3>
+<div id="orders">Loading...</div>
+</div>
+
+<script>
+const client = supabase.createClient(
+"https://fjkwcruwogyhtesnteah.supabase.com",
+"sb_publishable_ByKiZwCPfWh8SbK354fiQg_6hklf9be"
+);
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("message");
+
+ const {data,error}=await client.auth.signInWithPassword({email,password});
+
+ if(error){msg.textContent=error.message;return;}
+
+ if(email.toLowerCase()!=="nexgenenterprises847@gmail.com"){
+   await client.auth.signOut();
+   msg.textContent="Not authorized";
+   return;
+ }
+
+ document.getElementById("loginBox").style.display="none";
+ document.getElementById("dashboard").style.display="block";
+ loadOrders();
+}
+
+async function loadOrders(){
+ const box=document.getElementById("orders");
+ box.textContent="Loading orders...";
+
+ const {data,error}=await client
+ .from("orders")
+ .select("*")
+ .order("created_at",{ascending:false});
+
+ if(error){box.textContent="Error: "+error.message;return;}
+ if(!data.length){box.textContent="No orders yet.";return;}
+
+ box.innerHTML="";
+ data.forEach(order=>{
+   const div=document.createElement("div");
+   div.className="order";
+
+   const heading=document.createElement("h3");
+   heading.textContent="Order: "+order.id;
+   div.appendChild(heading);
+
+   ["customer_name","phone","delivery_address","items","total","created_at"]
+   .forEach(field=>{
+     const p=document.createElement("p");
+     p.textContent=field+": "+(order[field]??"");
+     div.appendChild(p);
+   });
+
+   const select=document.createElement("select");
+   ["pending","confirmed","preparing","out_for_delivery","delivered","cancelled"]
+   .forEach(status=>{
+     const option=document.createElement("option");
+     option.value=status;
+     option.textContent=status;
+     if(order.status===status) option.selected=true;
+     select.appendChild(option);
+   });
+
+   const button=document.createElement("button");
+   button.textContent="Update Status";
+   button.onclick=()=>updateStatus(order.id,select.value);
+
+   div.appendChild(select);
+   div.appendChild(button);
+   box.appendChild(div);
+ });
+}
+
+async function updateStatus(id,status){
+ const {error}=await client.from("orders")
+ .update({status}).eq("id",id);
+
+ if(error){alert(error.message);return;}
+ alert("Order status updated");
+ loadOrders();
+}
+
+async function logout(){
+ await client.auth.signOut();
+ location.reload();
+}
+</script>
+</body>
+</html>
