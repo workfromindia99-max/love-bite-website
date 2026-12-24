@@ -84,7 +84,7 @@ async function loadOrders(){
    ["customer_name","phone","delivery_address","items","total","created_at"]
    .forEach(field=>{
      const p=document.createElement("p");
-     p.textContent=field+": "+(order[field]??"");
+    p.textContent = field + ": " + (typeof order[field] === "object" && order[field] !== null ? JSON.stringify(order[field]) : (order[field] ?? "")); 
      div.appendChild(p);
    });
 
