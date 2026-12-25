@@ -1,6 +1,6 @@
 // LOVE BITE - Supabase Connection
 (() => {
-  const SUPABASE_URL = "https://fjkwcruwogyhtesnteah.supabase.com";
+  const SUPABASE_URL = "https://fjkwcruwogyhtesnteah.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ByKiZwCPfWh8SbK354fiQg_6hklf9be";
 
   if (!window.supabase?.createClient) {
