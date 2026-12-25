@@ -1,1 +1,87 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVE BITE Photo Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#fff7ed;padding:18px;color:#333}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px}
+input,button{padding:12px;margin:6px 0;width:100%;box-sizing:border-box}
+button{background:#e85d04;color:white;border:0;border-radius:8px}
+img{max-width:100%;max-height:160px}
+</style>
+</head>
+<body>
+<h2>LOVE BITE – Photo Admin</h2>
+<div class="card" id="login">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+<div id="panel" style="display:none">
+<h3>Website Photos Upload</h3>
+<div id="uploads"></div>
+<button onclick="logout()">Logout</button>
+</div>
+<script>
+const client = supabase.createClient(
+'https://fjkwcruwogyhtesnteah.supabase.co',
+'sb_publishable_ByKiZwCPfWh8SbK354fiQg_6hklf9be'
+);
+const adminEmail='workfromindia99@gmail.com';
+const slots=['logo','hero','thali','breakfast','lunch','dinner','tiffin'];
+
+async function login(){
+ const {data,error}=await client.auth.signInWithPassword({
+ email:document.getElementById('email').value,
+ password:document.getElementById('password').value
+ });
+ if(error){document.getElementById('msg').innerText=error.message;return;}
+ if(data.user.email!==adminEmail){
+ await client.auth.signOut();
+ document.getElementById('msg').innerText='Admin email not allowed';
+ return;
+ }
+ showPanel();
+}
+function showPanel(){
+ document.getElementById('login').style.display='none';
+ document.getElementById('panel').style.display='block';
+ document.getElementById('uploads').innerHTML=slots.map(s=>`
+ <div class="card">
+ <h3>${s.toUpperCase()}</h3>
+ <input type="file" accept="image/*" id="${s}">
+ <button onclick="upload('${s}')">Upload ${s}</button>
+ <p id="status-${s}"></p>
+ </div>`).join('');
+}
+async function upload(slot){
+ const file=document.getElementById(slot).files[0];
+ if(!file){alert('Please select a photo');return;}
+ const status=document.getElementById('status-'+slot);
+ status.innerText='Uploading...';
+ const path=slot+'/'+Date.now()+'-'+file.name;
+ const {error}=await client.storage.from('website-photos')
+ .upload(path,file,{upsert:true});
+ if(error){status.innerText=error.message;return;}
+ const {data}=client.storage.from('website-photos').getPublicUrl(path);
+ const result=await client.from('site_images').upsert({
+ slot:slot,public_url:data.publicUrl,updated_at:new Date().toISOString()
+ });
+ status.innerText=result.error?result.error.message:'Photo uploaded successfully!';
+}
+async function logout(){
+ await client.auth.signOut();
+ location.reload();
+}
+client.auth.getUser().then(({data})=>{
+ if(data.user && data.user.email===adminEmail) showPanel();
+});
+</script>
+</body>
+</html>
