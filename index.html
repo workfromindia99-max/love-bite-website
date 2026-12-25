@@ -225,5 +225,120 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.5 4.1 1.6 5.9L.2 24l6.4-1.7a11.8 11.8 0 0 0 5.5 1.4h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.2-3.5-8.4Zm-8.4 18.2c-1.7 0-3.4-.5-4.8-1.3l-.3-.2-3.8 1 1-3.7-.3-.4a9.7 9.7 0 0 1-1.5-5.2c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 7 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.5 9.8-10 9.8Zm5.4-7.3c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2-.2.3-.7.9-.8 1.1-.2.2-.3.2-.6.1-.3-.2-1.2-.4-2.3-1.4-.9-.8-1.5-1.7-1.7-2-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.6s1.2 3 1.3 3.2c.2.2 2.3 3.5 5.5 4.9.8.3 1.4.5 1.9.6.8.2 1.5.2 2 .1.6-.1 1.7-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.4Z" fill="currentColor"/></svg>
     </a>
     <button class="install-button" id="installButton" type="button" hidden>Install LOVE BITE</button>
+
+
+<style>
+.lb-order-modal {
+  display:none; position:fixed; inset:0; z-index:9999;
+  background:rgba(0,0,0,.65); padding:18px;
+  align-items:center; justify-content:center;
+}
+.lb-order-box {
+  background:#fffaf1; width:100%; max-width:420px;
+  padding:24px; border-radius:18px; color:#333;
+  max-height:90vh; overflow:auto;
+}
+.lb-order-box h2 {color:#9b4930}
+.lb-order-box input,.lb-order-box textarea {
+  width:100%; padding:13px; margin:7px 0 12px;
+  border:1px solid #ddd; border-radius:9px;
+  box-sizing:border-box; font-size:16px;
+}
+.lb-order-box button {
+  padding:13px; border:0; border-radius:9px;
+  width:100%; margin-top:8px; font-size:16px;
+}
+.lb-send {background:#168b4b;color:white}
+.lb-close {background:#eee;color:#333}
+.lb-total {font-size:20px;font-weight:bold;margin:12px 0}
+</style>
+
+<div class="lb-order-modal" id="lbOrderModal">
+  <form class="lb-order-box" id="lbOrderForm">
+    <h2>LOVE BITE ❤️</h2>
+    <p>Complete Veg Thali – ₹99</p>
+
+    <label>Your Name</label>
+    <input name="customer" required placeholder="Your name">
+
+    <label>Mobile Number</label>
+    <input name="phone" type="tel" required
+      pattern="[6-9][0-9]{9}" maxlength="10"
+      placeholder="10-digit mobile number">
+
+    <label>Delivery Address</label>
+    <textarea name="address" required rows="3"
+      placeholder="Full delivery address"></textarea>
+
+    <label>Number of Thalis</label>
+    <input id="lbQuantity" name="quantity" type="number"
+      min="1" max="50" value="1" required>
+
+    <div class="lb-total">
+      Total: ₹<span id="lbTotal">99</span>
+    </div>
+
+    <button class="lb-send" type="submit">
+      Send Order on WhatsApp
+    </button>
+    <button class="lb-close" id="lbClose" type="button">
+      Cancel
+    </button>
+  </form>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById("lbOrderModal");
+  const form = document.getElementById("lbOrderForm");
+  const qty = document.getElementById("lbQuantity");
+  const total = document.getElementById("lbTotal");
+
+  document.getElementById("openThaliOrder")
+    .addEventListener("click", () => {
+      modal.style.display = "flex";
+    });
+
+  document.getElementById("lbClose")
+    .addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+  qty.addEventListener("input", () => {
+    const n = Math.max(1, Math.min(50, Number(qty.value) || 1));
+    total.textContent = n * 99;
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const d = new FormData(form);
+    const n = Number(d.get("quantity"));
+
+    if (!Number.isInteger(n) || n < 1 || n > 50) return;
+
+    const message =
+`Hello LOVE BITE ❤️
+Complete Veg Thali Order
+
+Name: ${d.get("customer")}
+Mobile: ${d.get("phone")}
+Address: ${d.get("address")}
+Quantity: ${n}
+Price: ₹99 each
+Total: ₹${n * 99}
+
+Please confirm my order and delivery charges.`;
+
+    window.open(
+      "https://wa.me/919878544669?text=" +
+      encodeURIComponent(message),
+      "_blank"
+    );
+  });
+})();
+</script>
+
   </body>
 </html>
