@@ -454,6 +454,24 @@ Please confirm my order and delivery charges.`;
   }
 
   if (photos.logo) {
+  document.querySelectorAll(".brand-mark").forEach(mark => {
+    const img = document.createElement("img");
+
+    img.src = photos.logo +
+      (photos.logo.includes("?") ? "&" : "?") +
+      "v=" + Date.now();
+
+    img.alt = "LOVE BITE Logo";
+    img.style.cssText =
+      "width:100%;height:100%;object-fit:contain;display:block;";
+
+    img.onerror = () => {
+      console.error("LOVE BITE logo image failed to load");
+    };
+
+    mark.replaceChildren(img);
+  });
+}
     document.querySelectorAll(".brand-mark").forEach(mark => {
       const img = document.createElement("img");
       img.src = photos.logo;
