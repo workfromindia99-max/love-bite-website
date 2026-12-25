@@ -1,4 +1,4 @@
-const CACHE_NAME = "love-bite-v3";
+const CACHE_NAME = "love-bite-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
