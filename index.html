@@ -367,26 +367,9 @@ Please confirm my order and delivery charges.`;
 
 </script>
 
-const db = window.LOVE_BITE_SUPABASE;
 
-  if (!db) {
-    console.error("Supabase not connected");
-    return;
-  }
 
-  const { data, error } = await db
-    .from("site_images")
-    .select("slot, public_url, updated_at")
-    .order("updated_at", { ascending: false });
-
-  if (error) {
-    console.error("Photo loading error:", error);
-    return;
-  }
-
-  const photos = {};
-
-  (data || []).forEach(row => {
+  
     if (row.slot && row.public_url && !photos[row.slot]) {
       photos[row.slot] = row.public_url;
     }
