@@ -357,13 +357,14 @@ Please confirm my order and delivery charges.`;
     }
 
     
-
 if (waWindow) {
-      waWindow.location.href = whatsappURL;
-    } else {
-      window.location.href = whatsappURL;
-    }
-  });
+  waWindow.location.href = whatsappURL;
+} else {
+  window.location.href = whatsappURL;
+}
+});
+})();
+</script>
 
 </body>
 </html>
