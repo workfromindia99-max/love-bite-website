@@ -423,7 +423,63 @@ Please confirm my order and delivery charges.`;
   console.log("LOVE BITE photos loaded");
 })();
 
+script>
+(async function loadWebsitePhotos() {
+  const db = window.LOVE_BITE_SUPABASE;
+
+  if (!db) {
+    console.error("Supabase not connected");
+    return;
+  }
+
+  const { data, error } = await db
+    .from("site_images")
+    .select("slot, public_url, updated_at")
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    console.error("Photo loading error:", error);
+    return;
+  }
+
+  const photos = {};
+
+  (data || []).forEach(row => {
+    if (row.slot && row.public_url && !photos[row.slot]) {
+      photos[row.slot] = row.public_url;
+    }
+  });
+
+  function updateImage(selector, slot) {
+    const img = document.querySelector(selector);
+    if (img && photos[slot]) {
+      img.src = photos[slot];
+    }
+  }
+
+  if (photos.logo) {
+    document.querySelectorAll(".brand-mark").forEach(mark => {
+      const img = document.createElement("img");
+      img.src = photos.logo;
+      img.alt = "LOVE BITE";
+      img.style.cssText =
+        "width:100%;height:100%;object-fit:contain";
+      mark.replaceChildren(img);
+    });
+  }
+
+  updateImage(".hero-image", "hero");
+  updateImage(".menu-card-featured .menu-image", "thali");
+  updateImage(".menu-card:nth-child(2) .menu-image", "breakfast");
+  updateImage(".menu-card:nth-child(3) .menu-image", "lunch");
+  updateImage(".menu-card:nth-child(4) .menu-image", "dinner");
+  updateImage(".tiffin-image", "tiffin");
+
+  console.log("LOVE BITE photos loaded");
+})();
+
 </script>
+
 
 </body>
 </html>
