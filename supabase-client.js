@@ -14,4 +14,4 @@
   );
 
   console.log("LOVE BITE Supabase connected");
-})();
+})(); 
