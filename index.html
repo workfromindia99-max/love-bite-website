@@ -288,30 +288,31 @@
   </form>
 </div>
 
-</script>
-
+    <script>
 (() => {
   const modal = document.getElementById("lbOrderModal");
   const form = document.getElementById("lbOrderForm");
   const qty = document.getElementById("lbQuantity");
   const total = document.getElementById("lbTotal");
+  const openButton = document.getElementById("openThaliOrder");
+  const closeButton = document.getElementById("lbClose");
 
-  document.getElementById("openThaliOrder")
-    .addEventListener("click", () => {
-      modal.style.display = "flex";
-    });
+  if (!modal || !form || !qty || !total || !openButton || !closeButton) return;
 
-  document.getElementById("lbClose")
-    .addEventListener("click", () => {
-      modal.style.display = "none";
-    });
+  openButton.addEventListener("click", () => {
+    modal.style.display = "flex";
+  });
+
+  closeButton.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
 
   qty.addEventListener("input", () => {
     const n = Math.max(1, Math.min(50, Number(qty.value) || 1));
     total.textContent = n * 99;
   });
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!form.reportValidity()) return;
 
@@ -328,19 +329,42 @@ Name: ${d.get("customer")}
 Mobile: ${d.get("phone")}
 Address: ${d.get("address")}
 Quantity: ${n}
-Price: ₹99 each 
+Price: ₹99 each
 Total: ₹${n * 99}
 
 Please confirm my order and delivery charges.`;
 
-    window.open(
-      "https://wa.me/919878544669?text=" +
-      encodeURIComponent(message),
-      "_blank"
-    );
+    const whatsappURL = "https://wa.me/919878544669?text=" + encodeURIComponent(message);
+    const waWindow = window.open("about:blank", "_blank");
+
+    try {
+      if (!window.LOVE_BITE_SUPABASE) throw new Error("Supabase not connected");
+
+      const { error } = await window.LOVE_BITE_SUPABASE
+        .from("orders")
+        .insert({
+          customer_name: d.get("customer"),
+          phone: d.get("phone"),
+          delivery_address: d.get("address"),
+          items: [{ name: "Complete Veg Thali", quantity: n, price: 99 }],
+          total: n * 99,
+          status: "pending"
+        });
+
+      if (error) throw error;
+      alert("Order saved successfully! ❤️");
+    } catch (error) {
+      console.error(error);
+      alert("Database save nahi hua. WhatsApp se order bhej sakte hain.");
+    }
+
+    if (waWindow) {
+      waWindow.location.href = whatsappURL;
+    } else {
+      window.location.href = whatsappURL;
+    }
   });
 })();
 </script>
-
   </body>
 </html>
